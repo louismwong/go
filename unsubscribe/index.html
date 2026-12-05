@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Unsubscribe - Louis Wong</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f4f6f8;font-family:Inter,Helvetica,Arial,sans-serif;color:#102A43}
+.wrap{max-width:520px;margin:40px auto;padding:0 18px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(16,42,67,.08);padding:34px 30px}
+.brand{font-size:12px;letter-spacing:2px;color:#526477;font-weight:600;margin-bottom:22px}
+h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:30px;line-height:1.2;margin:0 0 14px}
+p{font-size:16px;line-height:1.6;color:#334e68;margin:0 0 14px}
+.addr{display:inline-block;background:#eef2f6;border-radius:6px;padding:6px 12px;font-weight:600;margin:4px 0 18px}
+.btn{display:inline-block;background:#102A43;color:#fff;text-decoration:none;padding:13px 22px;border-radius:8px;font-weight:600;font-size:15px;margin:6px 8px 6px 0}
+.btn2{background:#fff;color:#102A43;border:1px solid #c9d3dd}
+.small{font-size:13px;color:#7b8794;margin-top:22px}
+.hide{display:none}
+</style></head><body>
+<div class="wrap"><div class="card">
+<div class="brand">LOUIS WONG &middot; COMPASS</div>
+<div id="wait"><h1>Unsubscribing&hellip;</h1><p>One moment.</p></div>
+<div id="ok" class="hide"><h1>You're unsubscribed.</h1><p>You won't get any more of these emails from me. Sorry for the bother.</p></div>
+<div id="err" class="hide"><h1>Something went wrong.</h1><p>Please try again, or reply &ldquo;unsubscribe&rdquo; to my email.</p><a class="btn" href="#" id="retry">Try again</a></div>
+<div id="bad" class="hide"><h1>This link isn't complete.</h1><p>Just reply &ldquo;unsubscribe&rdquo; to my email and I'll remove you.</p></div>
+</div></div>
+<script>
+// Calls Louis's Apps Script web app without Google cookies (avoids the multi-account "Page Not Found" bug).
+var API = 'https://script.google.com/macros/s/AKfycbweFnUIaUuQ4QxUzMP4QhwgZqcpa8IrnP1VXZlYi4Bka_iWv4BFXOyQK7GVVHIlSnqn/exec';
+function show(id){['wait','ok','err','bad'].forEach(function(x){var el=document.getElementById(x);if(el)el.className=(x===id?'':'hide');});}
+function call(params){
+  var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
+  return fetch(API+'?'+q,{credentials:'omit',redirect:'follow'}).then(function(r){return r.json();}).then(function(j){if(!j.ok)throw new Error(j.error||'fail');return j;});
+}
+function run(params){
+  show('wait');
+  call(params).then(function(){show('ok');}).catch(function(e){show(String(e.message)==='Invalid link'?'bad':'err');});
+}
+function qp(){return new URLSearchParams(location.search);}
+function goCma(){
+  var p=qp(), e=p.get('e')||'', t=p.get('t')||'', a=p.get('p')||'', v=p.get('v')||'A';
+  var ad=document.getElementById('addr'); ad.textContent=a; if(!a) ad.style.display='none';
+  if(!e||!t){show('bad');return;}
+  var params={a:'cmajson',e:e,t:t,p:a,v:v};
+  document.getElementById('retry').onclick=function(ev){ev.preventDefault();run(params);};
+  run(params);
+}
+function goUnsub(){
+  var p=qp(), e=p.get('e')||'', t=p.get('t')||'';
+  if(!e||!t){show('bad');return;}
+  var params={a:'unsubjson',e:e,t:t};
+  document.getElementById('retry').onclick=function(ev){ev.preventDefault();run(params);};
+  run(params);
+}
+</script><script>goUnsub();</script></body></html>
